@@ -1,0 +1,27 @@
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
+
+# Resolve supplies a version-specific native bridge during installation.
+WorkflowIntegration.node
+plugin/**/WorkflowIntegration.node
+
+# Local builds, historical backups, installers, and private production fixtures.
+/插件/
+/测试表格/
+/dist/
+*.pkg
+*.zip
+
+# Local media and diagnostics.
+*.mov
+*.mp4
+*.mxf
+*.m4v
+*.avi
+*.mts
+*.m2ts
+*.webm
+智能画幅助手-诊断日志-*.txt
+

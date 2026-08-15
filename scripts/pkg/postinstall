@@ -1,0 +1,23 @@
+#!/bin/zsh
+set -euo pipefail
+
+RESOLVE_SUPPORT="/Library/Application Support/Blackmagic Design/DaVinci Resolve"
+PLUGIN_DIR="${RESOLVE_SUPPORT}/Workflow Integration Plugins/com.mokeaigc.resolve.autofill"
+BRIDGE_SOURCE="${RESOLVE_SUPPORT}/Developer/Workflow Integrations/Examples/SamplePlugin/WorkflowIntegration.node"
+
+if [[ ! -f "${BRIDGE_SOURCE}" ]]; then
+  echo "未找到 Resolve 官方 WorkflowIntegration.node。请先安装 DaVinci Resolve Studio 19、20 或 21。" >&2
+  exit 1
+fi
+
+if [[ ! -d "${PLUGIN_DIR}" ]]; then
+  echo "安装包没有正确写入插件目录：${PLUGIN_DIR}" >&2
+  exit 1
+fi
+
+cp "${BRIDGE_SOURCE}" "${PLUGIN_DIR}/WorkflowIntegration.node"
+chown -R root:wheel "${PLUGIN_DIR}"
+find "${PLUGIN_DIR}" -type d -exec chmod 755 {} \;
+find "${PLUGIN_DIR}" -type f -exec chmod 644 {} \;
+
+exit 0

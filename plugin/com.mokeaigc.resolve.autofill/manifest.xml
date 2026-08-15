@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BlackmagicDesign>
+    <Plugin>
+        <Id>com.mokeaigc.resolve.autofill</Id>
+        <Name>智能画幅助手</Name>
+        <Version>0.2.7</Version>
+        <Description>智能导入表格，自动创建满画幅与多分屏时间线，并加入交付队列</Description>
+        <FilePath>main.js</FilePath>
+    </Plugin>
+</BlackmagicDesign>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'">
+  <title>智能画幅助手</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand-mark" aria-hidden="true"><span></span><span></span></div>
+      <div>
+        <h1>智能画幅助手</h1>
+        <p>自动选片 · 满画幅 · 分屏 · 交付排队</p>
+      </div>
+      <button id="resetAll" class="top-reset" type="button">全部重置</button>
+      <span class="version">v0.2.7</span>
+    </header>
+
+    <section class="step-card">
+      <div class="step-heading">
+        <span class="step-number">1</span>
+        <div><h2>添加原视频</h2><p>建议同时提供横版和竖版</p></div>
+      </div>
+      <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="添加视频素材">
+        <div class="upload-icon" aria-hidden="true">＋</div>
+        <strong>拖入视频，或点击选择</strong>
+        <span>支持 MOV、MP4、MXF 等 Resolve 可读格式</span>
+      </div>
+      <button id="useSelected" class="text-button" type="button">读取媒体池中已选素材</button>
+      <div id="mediaList" class="media-list" aria-live="polite"></div>
+    </section>
+
+    <section id="taskSection" class="step-card">
+      <div class="step-heading">
+        <span class="step-number">2</span>
+        <div><h2>填写名字和尺寸</h2><p>每个尺寸要求单独设置，可添加或删除</p></div>
+      </div>
+      <div class="spreadsheet-actions">
+        <button id="importSpreadsheet" class="spreadsheet-button" type="button">
+          <span class="sheet-icon" aria-hidden="true">表</span>
+          <span><strong>智能导入 Excel</strong><small>自动识别名字、分辨率和异常备注</small></span>
+        </button>
+        <button id="saveTemplate" class="template-button" type="button">保存标准模板</button>
+      </div>
+      <div id="importPanel" class="import-panel hidden" aria-live="polite">
+        <div class="import-header">
+          <div><strong id="importFileName">表格识别结果</strong><small id="importMapping"></small></div>
+          <button id="closeImport" type="button" aria-label="关闭表格预览">×</button>
+        </div>
+        <div id="importStats" class="import-stats"></div>
+        <div class="import-toolbar" aria-label="批量审核操作">
+          <button id="selectReady" class="ready" type="button">✓ 勾选正常</button>
+          <button id="selectReview" class="review" type="button">✓ 确认需确认</button>
+          <button id="clearInvalid" class="invalid" type="button">× 取消无法制作</button>
+          <button id="selectAllImportable" type="button" title="勾选正常、需确认和已跳过；无法制作的项目不会被勾选">全选可制作</button>
+          <button id="clearImportSelection" type="button">清空选择</button>
+        </div>
+        <div class="import-filterbar">
+          <input id="importSearch" type="search" placeholder="搜索名字、尺寸、屏幕类型或备注" aria-label="搜索表格识别结果">
+          <select id="importStatusFilter" aria-label="筛选识别状态">
+            <option value="all">全部分类</option>
+            <option value="ready">仅正常</option>
+            <option value="review">仅需确认</option>
+            <option value="invalid">仅无法制作</option>
+            <option value="skipped">仅已跳过</option>
+            <option value="selected">仅已勾选</option>
+            <option value="pending">仅待处理</option>
+            <option value="added">仅已加入</option>
+          </select>
+        </div>
+        <div id="importFilterSummary" class="import-filter-summary"></div>
+        <div id="importRows" class="import-rows"></div>
+        <div class="import-footer">
+          <span id="importSelection">已选择 0 项</span>
+          <div class="import-footer-actions">
+            <button id="exportOutstanding" class="secondary" type="button">导出未处理清单</button>
+            <button id="applyImport" type="button">加入已勾选任务</button>
+          </div>
+        </div>
+      </div>
+      <div class="task-list-heading">
+        <span id="parseState" class="parse-state">等待输入</span>
+        <div class="task-heading-actions">
+          <button id="clearTasks" class="clear-tasks-button" type="button">清空尺寸</button>
+          <button id="addTask" class="add-task-button" type="button">＋ 添加尺寸要求</button>
+        </div>
+      </div>
+      <div id="taskList" class="task-list" aria-live="polite"></div>
+      <div id="planPreview" class="plan-preview empty">输入名字后在这里预览画布</div>
+    </section>
+
+    <details class="advanced-card">
+      <summary>交付设置 <span>可选</span></summary>
+      <div class="advanced-body">
+        <label class="field-label" for="renderPreset">交付预设</label>
+        <select id="renderPreset"><option value="">沿用当前交付设置</option></select>
+        <label class="field-label" for="outputDirectory">输出文件夹</label>
+        <div class="path-row">
+          <input id="outputDirectory" type="text" readonly placeholder="沿用交付页当前目录">
+          <button id="chooseOutput" type="button">选择</button>
+        </div>
+        <label id="queueSegmentsLabel" class="check-row hidden">
+          <input id="queueSegments" type="checkbox">
+          <span>同时输出每个独立子画面（会增加交付任务）</span>
+        </label>
+        <label class="check-row">
+          <input id="writeDiagnosticLog" type="checkbox" checked>
+          <span>在视频输出文件夹保存诊断日志</span>
+        </label>
+      </div>
+    </details>
+
+    <div id="message" class="message" role="status" aria-live="polite"></div>
+    <button id="runButton" class="primary-button" type="button" disabled>
+      <span>创建时间线并加入交付队列</span><b aria-hidden="true">→</b>
+    </button>
+    <div id="completedActions" class="completed-actions hidden">
+      <div><strong>本批任务已提交</strong><span>可以继续下一批，不需要关闭插件。</span></div>
+      <button id="nextBatch" type="button">开始下一批（保留素材）</button>
+    </div>
+    <details id="diagnosticCard" class="diagnostic-card">
+      <summary>诊断日志 <span id="diagnosticState">等待运行</span></summary>
+      <div class="diagnostic-body">
+        <div class="diagnostic-actions">
+          <span>可复制给我定位 bug，也可另存到任意位置。</span>
+          <button id="copyDiagnostic" type="button" disabled>复制日志</button>
+          <button id="saveDiagnostic" type="button" disabled>另存日志</button>
+        </div>
+        <pre id="diagnosticLog">尚无日志。执行任务后会在这里显示。</pre>
+      </div>
+    </details>
+    <p class="footer-note">不会自动开始渲染，最后由你在交付页确认。</p>
+  </main>
+  <script src="js/parser.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

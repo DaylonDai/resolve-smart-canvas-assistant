@@ -1,0 +1,7 @@
+{
+  "name": "resolve-smart-canvas",
+  "version": "0.2.7",
+  "private": true,
+  "description": "DaVinci Resolve 智能画幅助手",
+  "main": "main.js"
+}
